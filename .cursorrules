@@ -1,0 +1,230 @@
+# RFP Evaluator - Cursor Rules
+
+## Project Context
+You are working on an AI-powered RFP Evaluator application built with React + TypeScript frontend and Node.js + Express backend. The application processes .docx documents and generates AI-powered insights including vendor evaluation questions, customer clarification questions, and market-based customer insights.
+
+## Architecture Guidelines
+
+### Frontend (React + TypeScript + Vite)
+- Use React 18+ functional components with hooks
+- Implement proper TypeScript interfaces and types
+- Use Tailwind CSS for styling with utility classes
+- Follow modern React patterns (useState, useCallback, etc.)
+- Port: 3000
+
+### Backend (Node.js + Express)
+- Use Express.js for API endpoints
+- All routes must have `/api` prefix
+- Implement proper error handling with try-catch
+- Use multer for file uploads, mammoth for .docx parsing
+- Port: 5000
+
+## UI/UX Requirements
+
+### Design Principles
+- Clean, modern interface with gradient backgrounds
+- Consistent spacing and typography
+- Loading states and visual feedback for all operations
+- Responsive design for different screen sizes
+- Icon integration with background colors
+
+### Color Scheme
+- Vendor Evaluation Questions: `#408df6` (blue)
+- Customer Insights: `#05b89e` (teal)
+- Use gradients and modern styling
+
+### Tab Structure
+1. Document Upload (always enabled)
+2. Document Content (enabled after upload)
+3. AI Generated Content (enabled after processing)
+4. AI Chat Interface (enabled after processing)
+
+## Component Standards
+
+### FileUpload Component
+- Drag & drop interface with visual feedback
+- Upload states: idle, uploading, success, error
+- File validation (.docx only)
+- Progress indicators and tips
+
+### DocumentViewer Component
+- Display document metadata and content preview
+- AI ready status indicator
+- Null safety for document.text
+- File information cards
+
+### Question Components
+- QuestionDownloader: Vendor evaluation questions with blue theme
+- CustomerClarificationDownloader: Customer questions with green theme
+- Both should have uniform layouts with custom count sliders (1-20)
+- Quick download buttons and loading states
+
+### CustomerInsightsGenerator Component
+- Generate 3 structured paragraphs (10 sentences each):
+  - Market Trends
+  - Customer Segments  
+  - Strategic Insights
+- Scrollable display
+- Download options: text and MS Word
+- Teal color scheme (#05b89e)
+
+### ChatInterface Component
+- Document context integration
+- Message history management
+- Clean chat UI with proper state management
+
+## State Management
+
+### Required State Variables
+```typescript
+const [showChat, setShowChat] = useState(false);
+const [activeTab, setActiveTab] = useState(0);
+const [document, setDocument] = useState<Document | null>(null);
+const [isGeneratingQuestion, setIsGeneratingQuestion] = useState(false);
+const [isDownloadingVendorQuestions, setIsDownloadingVendorQuestions] = useState(false);
+const [isDownloadingCustomerClarification, setIsDownloadingCustomerClarification] = useState(false);
+const [isGeneratingInsights, setIsGeneratingInsights] = useState(false);
+const [customerInsights, setCustomerInsights] = useState<string>('');
+const [conversation, setConversation] = useState<Message[]>([]);
+```
+
+### Loading States
+- Separate loading states for each component
+- Reset states after operations complete
+- Provide visual feedback during operations
+
+## API Integration
+
+### Required Endpoints
+- `POST /api/upload` - Document upload
+- `POST /api/generate-questions` - Generate vendor questions
+- `POST /api/generate-customer-clarification` - Generate customer questions
+- `POST /api/generate-customer-insights` - Generate market insights
+- `POST /api/download-questions` - Download vendor questions
+- `POST /api/download-customer-clarification` - Download customer questions
+- `POST /api/chat` - AI chat responses
+
+### Response Handling
+- Implement proper error handling
+- Use appropriate HTTP status codes
+- Provide user-friendly error messages
+- Handle network failures gracefully
+
+## Code Quality Standards
+
+### TypeScript
+- Define proper interfaces for all data structures
+- Use strict type checking
+- Avoid `any` types
+- Implement proper prop interfaces for components
+
+### Error Handling
+- Wrap async operations in try-catch blocks
+- Provide meaningful error messages
+- Implement fallbacks for missing data
+- Handle edge cases gracefully
+
+### Performance
+- Use React.memo for expensive components
+- Implement proper dependency arrays in hooks
+- Avoid unnecessary re-renders
+- Optimize large data operations
+
+## File Structure
+```
+client/src/components/ - All React components
+client/src/types.ts - TypeScript interfaces
+client/src/App.tsx - Main application component
+server/index.js - Express server with all API endpoints
+```
+
+## Common Patterns
+
+### Component Props
+```typescript
+interface ComponentProps {
+  document?: Document | null;
+  onAction: (data: any) => void;
+  isLoading?: boolean;
+  // ... other props
+}
+```
+
+### API Calls
+```typescript
+try {
+  const response = await fetch('/api/endpoint', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  
+  if (!response.ok) throw new Error('API call failed');
+  const result = await response.json();
+  // Handle success
+} catch (error) {
+  console.error('Error:', error);
+  // Handle error
+} finally {
+  // Reset loading state
+}
+```
+
+### Loading States
+```typescript
+const [isLoading, setIsLoading] = useState(false);
+
+const handleAction = async () => {
+  setIsLoading(true);
+  try {
+    // Perform action
+  } finally {
+    setIsLoading(false);
+  }
+};
+```
+
+## Testing & Debugging
+
+### Common Issues
+- Port conflicts (3000, 5000)
+- API 404 errors (check /api prefix)
+- TypeScript compilation errors
+- Runtime errors with undefined properties
+- Loading state bugs
+
+### Debugging Steps
+1. Check server is running on port 5000
+2. Verify all API endpoints have /api prefix
+3. Check Vite proxy configuration
+4. Validate component prop interfaces
+5. Ensure proper null checks for document.text
+
+## Build & Deployment
+
+### Development
+```bash
+# Server
+cd server && node index.js
+
+# Client  
+cd client && npm run dev
+```
+
+### Production
+```bash
+cd client && npm run build
+```
+
+## Key Dependencies
+- Frontend: React, TypeScript, Vite, Tailwind CSS, Lucide React
+- Backend: Express, Multer, Mammoth, OpenAI
+- Build: Node.js, npm
+
+## Notes
+- Always check ports before starting
+- Ensure proper error boundaries
+- Implement loading states for all async operations
+- Use consistent styling and spacing
+- Follow React best practices
+- Maintain clean, readable code structure

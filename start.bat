@@ -1,0 +1,9 @@
+@echo off
+echo Starting RFP Evaluator...
+echo.
+echo Installing dependencies...
+call npm run install-all
+echo.
+echo Starting development servers...
+call npm run dev
+pause
